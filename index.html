@@ -1,0 +1,1079 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold Predictor</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Tahoma, Arial, sans-serif;
+      color: #f5f5f5;
+      background:
+        radial-gradient(ellipse at top, #17243b 0%, #090e19 55%, #05080e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      position: relative;
+    }
+
+    .panel {
+      background: rgba(15, 23, 38, 0.94);
+      border: 1px solid rgba(220, 180, 85, 0.22);
+      border-radius: 22px;
+      padding: 34px 26px;
+      text-align: center;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+      animation: panelEnter 0.65s ease both;
+    }
+
+    @keyframes panelEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .logo {
+      color: #e8bd62;
+      font-size: 34px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 12px rgba(232, 189, 98, 0.35));
+    }
+
+    h1 {
+      color: #f2cb78;
+      font-size: 27px;
+      margin: 8px 0 14px;
+    }
+
+    .subtitle {
+      color: #aab4c5;
+      font-size: 14px;
+      line-height: 2;
+      margin-bottom: 28px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 16px;
+      color: #17120a;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f8d98b, #c7953d);
+      box-shadow: 0 7px 25px rgba(205, 157, 65, 0.2);
+      transition: 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(205, 157, 65, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .error {
+      color: #ff7777;
+      font-size: 13px;
+      margin-top: 16px;
+      line-height: 1.8;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stage-label {
+      display: inline-block;
+      color: #e8bd62;
+      border: 1px solid rgba(232, 189, 98, 0.35);
+      background: rgba(232, 189, 98, 0.08);
+      border-radius: 30px;
+      padding: 8px 18px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .question-number {
+      color: #8995a8;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .question {
+      font-size: 19px;
+      line-height: 2.1;
+      min-height: 105px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0 25px;
+      color: #f5f0e5;
+    }
+
+    .question.animate {
+      animation: questionEnter 0.35s ease;
+    }
+
+    @keyframes questionEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-buttons {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+
+    .answer-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .yes-btn {
+      background: rgba(34, 160, 105, 0.15);
+      color: #63dba5;
+      border-color: rgba(99, 219, 165, 0.35);
+    }
+
+    .no-btn {
+      background: rgba(210, 75, 75, 0.13);
+      color: #ff8989;
+      border-color: rgba(255, 137, 137, 0.3);
+    }
+
+    .yes-btn:hover {
+      background: rgba(34, 160, 105, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .no-btn:hover {
+      background: rgba(210, 75, 75, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .answer-btn.selected-yes {
+      animation: yesPulse 0.35s ease;
+    }
+
+    .answer-btn.selected-no {
+      animation: noPulse 0.35s ease;
+    }
+
+    @keyframes yesPulse {
+      50% { box-shadow: 0 0 25px rgba(99, 219, 165, 0.45); }
+    }
+
+    @keyframes noPulse {
+      50% { box-shadow: 0 0 25px rgba(255, 137, 137, 0.4); }
+    }
+
+    .progress-track {
+      height: 5px;
+      background: #283247;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #bd8a36, #f8d98b);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    /* Result page */
+
+    .result-title {
+      color: #f2cb78;
+      font-size: 26px;
+      margin-bottom: 25px;
+    }
+
+    .result-item {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(232, 189, 98, 0.17);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 13px 0;
+    }
+
+    .result-label {
+      color: #aab4c5;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .result-value {
+      color: #f2cb78;
+      font-size: 23px;
+      font-weight: bold;
+      direction: ltr;
+    }
+
+    .trade-result {
+      font-size: 25px;
+      color: #65dba5;
+      font-weight: bold;
+    }
+
+    .trade-result.sell {
+      color: #ff9a83;
+    }
+
+    /* Celebration overlay */
+
+    .celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 8, 15, 0.91);
+      backdrop-filter: blur(9px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      overflow: hidden;
+    }
+
+    .celebration.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .celebration-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      padding: 34px 22px;
+      border: 1px solid rgba(242, 203, 120, 0.4);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #18243a, #101827);
+      box-shadow: 0 0 65px rgba(226, 174, 76, 0.17);
+      transform: scale(0.75) translateY(20px);
+      transition: transform 0.45s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .celebration.active .celebration-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .celebration-icon {
+      font-size: 55px;
+      margin-bottom: 12px;
+      animation: iconGlow 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes iconGlow {
+      from {
+        transform: scale(0.95);
+        filter: drop-shadow(0 0 5px rgba(242, 203, 120, 0.2));
+      }
+      to {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 20px rgba(242, 203, 120, 0.8));
+      }
+    }
+
+    .celebration-title {
+      color: #f2cb78;
+      font-size: 25px;
+      margin: 10px 0;
+    }
+
+    .celebration-description {
+      color: #b7c1d0;
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .celebration-range {
+      color: #ffe0a0;
+      direction: ltr;
+      font-size: 23px;
+      font-weight: bold;
+      margin-top: 18px;
+    }
+
+    .particle {
+      position: absolute;
+      top: -20px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f2cb78;
+      box-shadow: 0 0 12px #e6b95e;
+      animation: fall linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .loading-spinner {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(242, 203, 120, 0.2);
+      border-top-color: #f2cb78;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 22px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 480px) {
+      .panel {
+        padding: 28px 18px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .question {
+        font-size: 17px;
+      }
+
+      .result-value {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Start page -->
+    <section id="startPage" class="panel">
+      <div class="logo">✦</div>
+      <h1>پیش‌بینی انس جهانی طلا</h1>
+      <p class="subtitle">
+        با پاسخ به چند سؤال، محدوده احتمالی کف و سقف قیمت طلا را پیدا کن.
+        <br>
+        آماده‌ای؟
+      </p>
+
+      <button id="startBtn" class="primary-btn" onclick="startGame()">
+        شروع بازی
+      </button>
+
+      <div id="startError" class="error"></div>
+    </section>
+
+    <!-- Game page -->
+    <section id="gamePage" class="panel hidden">
+      <div id="stageName" class="stage-label">پیدا کردن کف قیمت</div>
+
+      <div id="questionNumber" class="question-number"></div>
+
+      <div id="questionText" class="question"></div>
+
+      <div id="answerButtons" class="answer-buttons">
+        <button id="yesBtn" class="answer-btn yes-btn" onclick="handleAnswer(true)">
+          بله
+        </button>
+
+        <button id="noBtn" class="answer-btn no-btn" onclick="handleAnswer(false)">
+          خیر
+        </button>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress" class="progress"></div>
+      </div>
+    </section>
+
+    <!-- Result page -->
+    <section id="resultPage" class="panel hidden">
+      <div class="logo">✦</div>
+      <div class="result-title">نتیجه پیش‌بینی</div>
+
+      <div class="result-item">
+        <div class="result-label">محدوده احتمالی کف قیمت</div>
+        <div id="resultFloor" class="result-value"></div>
+      </div>
+
+      <div class="result-item">
+        <div class="result-label">محدوده احتمالی سقف قیمت</div>
+        <div id="resultCeiling" class="result-value"></div>
+      </div>
+
+      <div class="result-item">
+        <div class="result-label">تعداد سؤال‌ها</div>
+        <div id="resultCount" class="result-value"></div>
+      </div>
+
+      <div class="result-item">
+        <div class="result-label">پیشنهاد نهایی</div>
+        <div id="resultOrder" class="trade-result"></div>
+      </div>
+
+      <button class="primary-btn" onclick="location.reload()">
+        بازی دوباره
+      </button>
+    </section>
+
+  </div>
+
+  <!-- Animation overlay -->
+  <div id="celebration" class="celebration">
+    <div class="celebration-card">
+      <div id="celebrationIcon" class="celebration-icon">✨</div>
+      <div id="celebrationTitle" class="celebration-title"></div>
+      <div id="celebrationDescription" class="celebration-description"></div>
+      <div id="celebrationRange" class="celebration-range"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // API CONFIGURATION
+    // ==============================
+
+    // قیمت طلا از تابع امن Cloudflare Pages دریافت می‌شود.
+    // کلید API فقط در تنظیمات سرور نگهداری می‌شود و در مرورگر قرار ندارد.
+    async function fetchGoldPrice() {
+      const response = await fetch("/api/gold", {
+        headers: { "Accept": "application/json" }
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("پاسخ نامعتبر از سرور دریافت شد.");
+      }
+
+      if (!response.ok || typeof result.price !== "number") {
+        throw new Error(result.error || "خطا در دریافت اطلاعات بازار.");
+      }
+
+      return Math.floor(result.price);
+    }
+
+
+    // ==============================
+    // GAME VARIABLES
+    // ==============================
+
+    let currentPrice = 0;
+    let stage = "";
+    let questionCount = 0;
+    let currentThreshold = 0;
+
+    let floorYes = null;
+    let floorNo = null;
+    let floorDirection = "";
+
+    let ceilingYes = null;
+    let ceilingNo = null;
+    let ceilingDirection = "";
+
+    let floorResult = null;
+    let ceilingResult = null;
+    let orderResult = null;
+    // پاسخ‌های هر مرحله فقط پس از تکمیل بازی یک‌جا ذخیره می‌شوند.
+    let answerHistory = [];
+    let resultSaved = false;
+
+    let isAnswering = false;
+
+
+    // ==============================
+    // ELEMENTS
+    // ==============================
+
+    const startPage = document.getElementById("startPage");
+    const gamePage = document.getElementById("gamePage");
+    const resultPage = document.getElementById("resultPage");
+
+    const questionText = document.getElementById("questionText");
+    const questionNumber = document.getElementById("questionNumber");
+    const stageName = document.getElementById("stageName");
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+
+    const progress = document.getElementById("progress");
+
+    const celebration = document.getElementById("celebration");
+    const celebrationIcon = document.getElementById("celebrationIcon");
+    const celebrationTitle = document.getElementById("celebrationTitle");
+    const celebrationDescription = document.getElementById("celebrationDescription");
+    const celebrationRange = document.getElementById("celebrationRange");
+
+
+    // ==============================
+    // HELPERS
+    // ==============================
+
+    function formatNumber(number) {
+      return String(Math.round(number));
+    }
+
+    function setButtonsDisabled(disabled) {
+      yesBtn.disabled = disabled;
+      noBtn.disabled = disabled;
+    }
+
+    function updateProgress() {
+      let value = 0;
+
+      if (stage.startsWith("floor")) {
+        value = 10;
+      } else if (stage.startsWith("ceiling")) {
+        value = 45;
+      } else if (stage === "order") {
+        value = 80;
+      }
+
+      progress.style.width = value + "%";
+    }
+
+    function showQuestion(text) {
+      questionText.classList.remove("animate");
+      void questionText.offsetWidth;
+
+      questionText.textContent = text;
+      questionText.classList.add("animate");
+
+      questionNumber.textContent = "سؤال " + (questionCount + 1);
+
+      updateProgress();
+      setButtonsDisabled(false);
+      isAnswering = false;
+    }
+
+    function askFloorQuestion() {
+      showQuestion(
+        "آیا قیمت انس جهانی طلا فردا از ساعت 9 تا 24 از " +
+        formatNumber(currentThreshold) +
+        " دلار پایین‌تر می‌رود؟"
+      );
+    }
+
+    function askCeilingQuestion() {
+      showQuestion(
+        "آیا قیمت انس جهانی طلا فردا از ساعت 9 تا 24 از " +
+        formatNumber(currentThreshold) +
+        " دلار بالاتر می‌رود؟"
+      );
+    }
+
+
+    // ==============================
+    // CELEBRATION ANIMATION
+    // ==============================
+
+    function createParticles() {
+      const oldParticles = celebration.querySelectorAll(".particle");
+      oldParticles.forEach(p => p.remove());
+
+      for (let i = 0; i < 65; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.animationDuration = (2 + Math.random() * 2.5) + "s";
+        particle.style.animationDelay = Math.random() * 0.8 + "s";
+
+        const size = 3 + Math.random() * 6;
+        particle.style.width = size + "px";
+        particle.style.height = size + "px";
+
+        celebration.appendChild(particle);
+      }
+    }
+
+    function showCelebration(icon, title, description, range, callback) {
+      setButtonsDisabled(true);
+
+      celebrationIcon.textContent = icon;
+      celebrationTitle.textContent = title;
+      celebrationDescription.textContent = description;
+      celebrationRange.textContent = range || "";
+
+      createParticles();
+
+      celebration.classList.remove("active");
+      void celebration.offsetWidth;
+      celebration.classList.add("active");
+
+      setTimeout(() => {
+        celebration.classList.remove("active");
+
+        setTimeout(() => {
+          celebration.querySelectorAll(".particle").forEach(p => p.remove());
+
+          if (callback) {
+            callback();
+          }
+        }, 400);
+
+      }, 2600);
+    }
+
+
+    // ==============================
+    // START GAME
+    // ==============================
+
+    async function startGame() {
+      questionCount = 0;
+      answerHistory = [];
+      floorResult = null;
+      ceilingResult = null;
+      orderResult = null;
+      resultSaved = false;
+
+      const startBtn = document.getElementById("startBtn");
+      const startError = document.getElementById("startError");
+
+      startError.textContent = "";
+      startBtn.disabled = true;
+      startBtn.textContent = "در حال اتصال به بازار...";
+
+      showCelebration(
+        "✦",
+        "در حال آماده‌سازی بازی",
+        "در حال دریافت اطلاعات بازار طلا...",
+        "",
+        null
+      );
+
+      try {
+        currentPrice = await fetchGoldPrice();
+
+        celebration.classList.remove("active");
+
+        setTimeout(() => {
+          startPage.classList.add("hidden");
+          gamePage.classList.remove("hidden");
+
+          startFloorSearch();
+        }, 450);
+
+      } catch (error) {
+        celebration.classList.remove("active");
+
+        startBtn.disabled = false;
+        startBtn.textContent = "تلاش مجدد";
+
+        startError.textContent =
+          error.message || "خطا در ارتباط با سرور. دوباره تلاش کن.";
+      }
+    }
+
+
+    // ==============================
+    // FLOOR SEARCH
+    // ==============================
+
+    function startFloorSearch() {
+      stage = "floor-expand";
+      stageName.textContent = "پیدا کردن کف قیمت";
+
+      floorYes = null;
+      floorNo = null;
+      floorDirection = "";
+
+      currentThreshold = currentPrice - 100;
+
+      askFloorQuestion();
+    }
+
+    function startFloorBinary() {
+      stage = "floor-binary";
+
+      currentThreshold = Math.floor((floorNo + floorYes) / 2);
+
+      if (floorYes - floorNo <= 1) {
+        finishFloorSearch();
+        return;
+      }
+
+      askFloorQuestion();
+    }
+
+    function handleFloorExpand(answer) {
+      if (!floorDirection) {
+        if (answer) {
+          floorDirection = "down";
+          floorYes = currentThreshold;
+          currentThreshold -= 100;
+        } else {
+          floorDirection = "up";
+          floorNo = currentThreshold;
+          currentThreshold += 100;
+        }
+
+        askFloorQuestion();
+        return;
+      }
+
+      if (floorDirection === "down") {
+        if (answer) {
+          floorYes = currentThreshold;
+          currentThreshold -= 100;
+          askFloorQuestion();
+        } else {
+          floorNo = currentThreshold;
+          startFloorBinary();
+        }
+      } else {
+        if (answer) {
+          floorYes = currentThreshold;
+          startFloorBinary();
+        } else {
+          floorNo = currentThreshold;
+          currentThreshold += 100;
+          askFloorQuestion();
+        }
+      }
+    }
+
+    function handleFloorBinary(answer) {
+      if (answer) {
+        floorYes = currentThreshold;
+      } else {
+        floorNo = currentThreshold;
+      }
+
+      if (floorYes - floorNo <= 1) {
+        finishFloorSearch();
+        return;
+      }
+
+      currentThreshold = Math.floor((floorNo + floorYes) / 2);
+      askFloorQuestion();
+    }
+
+    function finishFloorSearch() {
+      floorResult = {
+        min: floorNo,
+        max: floorYes
+      };
+
+      showCelebration(
+        "🏆",
+        "کف قیمت پیدا شد!",
+        "محدوده احتمالی کف قیمت با موفقیت مشخص شد.",
+        formatNumber(floorResult.min) + " - " +
+        formatNumber(floorResult.max),
+        startCeilingSearch
+      );
+    }
+
+
+    // ==============================
+    // CEILING SEARCH
+    // ==============================
+
+    function startCeilingSearch() {
+      stage = "ceiling-expand";
+      stageName.textContent = "پیدا کردن سقف قیمت";
+
+      ceilingYes = null;
+      ceilingNo = null;
+      ceilingDirection = "";
+
+      currentThreshold = currentPrice + 100;
+
+      askCeilingQuestion();
+    }
+
+    function startCeilingBinary() {
+      stage = "ceiling-binary";
+
+      if (ceilingNo - ceilingYes <= 1) {
+        finishCeilingSearch();
+        return;
+      }
+
+      currentThreshold = Math.floor(
+        (ceilingYes + ceilingNo) / 2
+      );
+
+      askCeilingQuestion();
+    }
+
+    function handleCeilingExpand(answer) {
+      if (!ceilingDirection) {
+        if (answer) {
+          ceilingDirection = "up";
+          ceilingYes = currentThreshold;
+          currentThreshold += 100;
+        } else {
+          ceilingDirection = "down";
+          ceilingNo = currentThreshold;
+          currentThreshold -= 100;
+        }
+
+        askCeilingQuestion();
+        return;
+      }
+
+      if (ceilingDirection === "up") {
+        if (answer) {
+          ceilingYes = currentThreshold;
+          currentThreshold += 100;
+          askCeilingQuestion();
+        } else {
+          ceilingNo = currentThreshold;
+          startCeilingBinary();
+        }
+      } else {
+        if (answer) {
+          ceilingYes = currentThreshold;
+          startCeilingBinary();
+        } else {
+          ceilingNo = currentThreshold;
+          currentThreshold -= 100;
+          askCeilingQuestion();
+        }
+      }
+    }
+
+    function handleCeilingBinary(answer) {
+      if (answer) {
+        ceilingYes = currentThreshold;
+      } else {
+        ceilingNo = currentThreshold;
+      }
+
+      if (ceilingNo - ceilingYes <= 1) {
+        finishCeilingSearch();
+        return;
+      }
+
+      currentThreshold = Math.floor(
+        (ceilingYes + ceilingNo) / 2
+      );
+
+      askCeilingQuestion();
+    }
+
+    function finishCeilingSearch() {
+      ceilingResult = {
+        min: ceilingYes,
+        max: ceilingNo
+      };
+
+      showCelebration(
+        "👑",
+        "سقف قیمت پیدا شد!",
+        "محدوده احتمالی سقف قیمت هم مشخص شد.",
+        formatNumber(ceilingResult.min) + " - " +
+        formatNumber(ceilingResult.max),
+        startOrderQuestion
+      );
+    }
+
+
+    // ==============================
+    // FINAL ORDER QUESTION
+    // ==============================
+
+    function startOrderQuestion() {
+      stage = "order";
+      stageName.textContent = "پیش‌بینی جهت حرکت";
+
+      showQuestion(
+        "آیا قیمت انس جهانی طلا فردا از ساعت 9 تا 24 ابتدا به بیشترین قیمت در این بازه می‌رسد و بعد به کمترین قیمت؟"
+      );
+
+      progress.style.width = "90%";
+    }
+
+    async function saveCompletedResult() {
+      if (resultSaved) return;
+      resultSaved = true;
+
+      const payload = {
+        referencePrice: currentPrice,
+        floor: floorResult,
+        ceiling: ceilingResult,
+        questionCount,
+        orderResult,
+        answerHistory
+      };
+
+      try {
+        const response = await fetch("/api/results", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          console.warn("ذخیره نتیجه انجام نشد:", error.error || response.status);
+          resultSaved = false;
+        }
+      } catch (error) {
+        console.warn("ارتباط برای ذخیره نتیجه برقرار نشد:", error);
+        resultSaved = false;
+      }
+    }
+
+    async function finishGame() {
+      await saveCompletedResult();
+      gamePage.classList.add("hidden");
+      resultPage.classList.remove("hidden");
+
+      document.getElementById("resultFloor").textContent =
+        formatNumber(floorResult.min) + " - " +
+        formatNumber(floorResult.max);
+
+      document.getElementById("resultCeiling").textContent =
+        formatNumber(ceilingResult.min) + " - " +
+        formatNumber(ceilingResult.max);
+
+      document.getElementById("resultCount").textContent =
+        formatNumber(questionCount);
+
+      const orderElement = document.getElementById("resultOrder");
+
+      orderElement.textContent = orderResult
+        ? "معامله فروش"
+        : "معامله خرید";
+
+      orderElement.className = orderResult
+        ? "trade-result sell"
+        : "trade-result";
+
+      showCelebration(
+        "🎯",
+        "پیش‌بینی تکمیل شد!",
+        "نتیجه تحلیل و پاسخ‌های شما آماده است.",
+        "",
+        null
+      );
+    }
+
+
+    // ==============================
+    // ANSWER HANDLER
+    // ==============================
+
+    function handleAnswer(answer) {
+      if (isAnswering) return;
+
+      isAnswering = true;
+      questionCount++;
+
+      answerHistory.push({
+        number: questionCount,
+        stage,
+        threshold: stage === "order" ? null : currentThreshold,
+        answer,
+        question: questionText.textContent
+      });
+
+      setButtonsDisabled(true);
+
+      const selectedButton = answer ? yesBtn : noBtn;
+
+      selectedButton.classList.add(
+        answer ? "selected-yes" : "selected-no"
+      );
+
+      setTimeout(() => {
+        selectedButton.classList.remove("selected-yes", "selected-no");
+
+        if (stage === "floor-expand") {
+          handleFloorExpand(answer);
+        }
+
+        else if (stage === "floor-binary") {
+          handleFloorBinary(answer);
+        }
+
+        else if (stage === "ceiling-expand") {
+          handleCeilingExpand(answer);
+        }
+
+        else if (stage === "ceiling-binary") {
+          handleCeilingBinary(answer);
+        }
+
+        else if (stage === "order") {
+          orderResult = answer;
+
+          showCelebration(
+            "✨",
+            "پاسخ نهایی ثبت شد",
+            answer
+              ? "پیش‌بینی شما: ابتدا سقف و سپس کف."
+              : "پیش‌بینی شما: ابتدا کف و سپس سقف.",
+            "",
+            finishGame
+          );
+        }
+
+      }, 220);
+    }
+
+  </script>
+
+</body>
+</html>
